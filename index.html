@@ -111,6 +111,24 @@
     ]
   }
   </script>
+
+  <style>
+    .hero .btn.watch-intro {color:var(--blue);border-color:var(--blue);background:var(--paper)}
+    .hero .watch-intro:hover {background:var(--blue);color:var(--paper);transform:translateY(-2px)}
+    .watch-intro time {font:12px "JetBrains Mono",monospace;opacity:.85}
+    #intro-player {overflow:hidden;width:min(92vw,1100px,calc((100dvh - 110px) * 16 / 9));margin:auto;padding:0;
+      max-width:96vw;max-height:96dvh;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+    #intro-player::backdrop {background:rgba(12,20,37,.84)}
+    #intro-player .video-bar {display:flex;align-items:center;justify-content:space-between;
+      padding:5px 8px 5px 16px;font:13px "JetBrains Mono",monospace;gap:8px}
+    #intro-player button {color:inherit;cursor:pointer;border:0;background:transparent;
+      min-width:44px;min-height:44px;font-size:28px;line-height:1}
+    #intro-player button:hover {background:var(--paper-dim)}
+    #intro-player video {display:block;width:100%;aspect-ratio:16/9;background:#101827}
+    #intro-player .summary {position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    html:has(#intro-player[open]) {overflow:hidden}
+    @media(max-height:420px) {#intro-player {width:min(95vw,calc((100dvh - 74px) * 16 / 9))}}
+  </style>
 </head>
 
 <body>
@@ -180,6 +198,10 @@
       <div class="cta-row">
         <a class="btn primary" href="projects.html">View projects</a>
         <a class="btn ghost" href="contact.html">Get in touch</a>
+        <a class="btn watch-intro" href="Prince-Tiwari-Intro.mp4" id="watch-intro">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z" fill="currentColor"/></svg>
+          Watch intro <time datetime="PT20S">0:20</time>
+        </a>
       </div>
 
       <div class="titleblock">
@@ -583,6 +605,42 @@
   </div>
 </footer>
 
+
+<dialog id="intro-player" aria-labelledby="intro-title">
+  <div class="video-bar">
+    <span id="intro-title">Prince Tiwari / Portfolio</span>
+    <form method="dialog"><button type="submit" aria-label="Close intro" autofocus>×</button></form>
+  </div>
+  <video controls playsinline preload="none" aria-label="Prince Tiwari’s 20-second portfolio introduction" aria-describedby="intro-description"></video>
+  <p class="summary" id="intro-description">Instrumental music. Prince Tiwari is a full-stack developer who uses React, Node.js, Express, MongoDB and MySQL. The animation shows an HTML example in Full Stack Master and product filtering in the ELIXIR mineral water store. Visit princetiwari.in to get in touch.</p>
+  <p id="intro-fallback" hidden>Playback unavailable. <a href="Prince-Tiwari-Intro.mp4" download>Download the intro</a></p>
+</dialog>
+<script>
+  (() => {
+    const link = document.querySelector('#watch-intro');
+    const dialog = document.querySelector('#intro-player');
+    if (typeof dialog.showModal !== 'function') return;
+    const video = dialog.querySelector('video');
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.setAttribute('aria-controls', dialog.id);
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      if (!video.hasAttribute('src')) video.src = link.href;
+      video.play().catch(() => { /* Native controls remain available if playback is blocked. */ });
+    });
+    video.addEventListener('error', () => { document.querySelector('#intro-fallback').hidden = false; });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      video.pause();
+      video.currentTime = 0;
+      link.focus({preventScroll:true});
+    });
+  })();
+</script>
 <script src="js/main.js"></script>
 
 </body>
